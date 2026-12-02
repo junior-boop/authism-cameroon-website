@@ -18,30 +18,22 @@ export function mediaUrl(key: string | null | undefined): string | null {
   return `${API_URL}/api/media/${key}`
 }
 
-export type HeroSection = {
+export function trackVisit(path: string): void {
+  fetch(`${API_URL}/api/track`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ path }),
+    keepalive: true,
+  }).catch(() => {})
+}
+
+export type BigHero = {
   id: string
   page: string
   title: string
-  subtitle: string | null
-  image_desktop: string | null
-  image_tablet: string | null
-  image_mobile: string | null
-  cta_label: string | null
-  cta_url: string | null
-  active: number
-  display_order: number
-  created_at: string
-  updated_at: string
-}
-
-export type BigHeroSlide = {
-  id: string
-  title: string
-  cta_label: string | null
-  cta_url: string | null
-  image_desktop: string | null
-  image_mobile: string | null
-  slide_order: number
+  subtitle1: string | null
+  subtitle2: string | null
+  image: string | null
   active: number
   created_at: string
   updated_at: string
@@ -176,10 +168,20 @@ export type NewsletterSubscriber = {
   subscribed_at: string
 }
 
+export type PageVisitStat = {
+  path: string
+  count: number
+}
+
+export type CountryVisitStat = {
+  country: string | null
+  count: number
+}
+
 export type ActivityEntry = {
   id: string
   action: 'create' | 'update' | 'delete'
-  entity_type: 'news' | 'event' | 'association' | 'expert' | 'gallery' | 'contact' | 'media' | 'hero' | 'big-hero'
+  entity_type: 'news' | 'event' | 'association' | 'expert' | 'gallery' | 'contact' | 'media' | 'big-hero'
   entity_id: string | null
   entity_name: string | null
   entity_image: string | null
@@ -187,10 +189,8 @@ export type ActivityEntry = {
 }
 
 export const api = {
-  hero: (page?: string): Promise<HeroSection[]> =>
-    fetch(`${API_URL}/api/hero${page ? `?page=${encodeURIComponent(page)}` : ''}`).then((r) => r.json()),
-  bigHero: (): Promise<BigHeroSlide[]> =>
-    fetch(`${API_URL}/api/big-hero`).then((r) => r.json()),
+  bigHero: (page: string): Promise<BigHero | null> =>
+    fetch(`${API_URL}/api/big-hero?page=${encodeURIComponent(page)}`).then((r) => r.json()),
   media: (): Promise<MediaFile[]> =>
     fetch(`${API_URL}/api/media`).then((r) => r.json()),
   news: (): Promise<News[]> =>
@@ -211,6 +211,12 @@ export const api = {
     fetch(`${API_URL}/api/experts/all`).then((r) => r.json()),
   expertOne: (id: string): Promise<Expert> =>
     fetch(`${API_URL}/api/experts/${id}`).then((r) => r.json()),
+  sendContact: (data: { name: string; email: string; subject?: string; message: string }): Promise<Response> =>
+    fetch(`${API_URL}/api/contacts`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    }),
 }
 
 export function adminApi(token: string) {
@@ -231,16 +237,8 @@ export function adminApi(token: string) {
   }
 
   return {
-    hero: {
-      create: (form: FormData) =>
-        fetch(`${API_URL}/admin/hero`, { method: 'POST', headers: auth, body: form }),
-      update: (id: string, form: FormData) =>
-        fetch(`${API_URL}/admin/hero/${id}`, { method: 'PUT', headers: auth, body: form }),
-      delete: (id: string) =>
-        fetch(`${API_URL}/admin/hero/${id}`, { method: 'DELETE', headers: auth }),
-    },
     bigHero: {
-      list: (): Promise<BigHeroSlide[]> =>
+      list: (): Promise<BigHero[]> =>
         fetch(`${API_URL}/admin/big-hero`, { headers: auth }).then((r) => r.json()),
       delete: (id: string) =>
         fetch(`${API_URL}/admin/big-hero/${id}`, { method: 'DELETE', headers: auth }),
@@ -328,6 +326,12 @@ export function adminApi(token: string) {
     activity: {
       list: (limit = 30): Promise<ActivityEntry[]> =>
         fetch(`${API_URL}/admin/activity?limit=${limit}`, { headers: auth }).then((r) => r.json()),
+    },
+    stats: {
+      pages: (limit = 10): Promise<PageVisitStat[]> =>
+        fetch(`${API_URL}/admin/stats/pages?limit=${limit}`, { headers: auth }).then((r) => r.json()),
+      countries: (limit = 10): Promise<CountryVisitStat[]> =>
+        fetch(`${API_URL}/admin/stats/countries?limit=${limit}`, { headers: auth }).then((r) => r.json()),
     },
     users: {
       list: (): Promise<User[]> =>

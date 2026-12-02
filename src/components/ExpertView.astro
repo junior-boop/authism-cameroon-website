@@ -77,6 +77,23 @@ const shortText = texte.length > 85 ? texte.substring(0, 85) + "..." : texte;
 
             h2 {
                 color: white;
+                position: relative;
+                bottom: -40px;
+                transition: bottom 0.3s ease-in-out;
+            }
+
+            p:first-of-type {
+                position: relative;
+                bottom: -40px;
+                transition: bottom 0.3s ease-in-out;
+            }
+
+            p:last-of-type {
+                opacity: 0;
+                transform: translateY(12px);
+                transition:
+                    opacity 0.3s ease-in-out,
+                    transform 0.3s ease-in-out;
             }
         }
 
@@ -86,6 +103,65 @@ const shortText = texte.length > 85 ? texte.substring(0, 85) + "..." : texte;
                 hsla(0, 0%, 88%, 0) 50%,
                 #ffffff 100%
             );
+
+            h2 {
+                bottom: -12px;
+            }
+
+            p:first-of-type {
+                bottom: -10px;
+            }
+
+            p:last-of-type {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 1023px) {
+            .content.is-snapped {
+                background: linear-gradient(
+                    180deg,
+                    hsla(0, 0%, 88%, 0) 50%,
+                    #ffffff 100%
+                );
+
+                h2 {
+                    bottom: -12px;
+                }
+
+                p:first-of-type {
+                    bottom: -10px;
+                }
+
+                p:last-of-type {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
         }
     }
 </style>
+
+<script>
+    function setupExpertSnapObserver() {
+        const items = document.querySelectorAll<HTMLElement>(".export_view");
+        if (!items.length) return;
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    const content = entry.target.querySelector(".content");
+                    if (!content) return;
+                    content.classList.toggle("is-snapped", entry.isIntersecting);
+                });
+            },
+            { threshold: 0.6 },
+        );
+
+        items.forEach((item) => observer.observe(item));
+    }
+
+    setupExpertSnapObserver();
+    document.addEventListener("astro:page-load", setupExpertSnapObserver);
+</script>

@@ -4,6 +4,7 @@ interface Props {
     subtitle1?: string;
     subtitle2?: string;
     height?: string;
+    image?: string | null;
 }
 
 const title = Astro.props.title ?? "Je suis Autiste";
@@ -14,14 +15,15 @@ const subtitle2 =
     Astro.props.subtitle2 ??
     "Chaque personne autiste mérite une écoute attentive, un diagnostic précoce et un accompagnement adapté pour développer pleinement son potentiel. Ensemble, agissons pour une prise en charge bienveillante et efficace.";
 const height = Astro.props.height ?? "800px";
+const image = Astro.props.image ?? null;
 ---
 
 <section id="hero_section" style={`--hero-height: ${height}`}>
-    <div class="bg_image"></div>
-    <div class="z-10 relative max-w-[750px] mx-auto px-4 text-center">
-        <h1 class="text-8xl font-bold judson-bold">{title}</h1>
-        <p class="text-xl text-gray-700 font-semibold">{subtitle1}</p>
-        {subtitle2 && <p class="text-xl text-gray-700 font-semibold">{subtitle2}</p>}
+    <div class="bg_image" style={image ? `background-image: url('${image}')` : undefined}></div>
+    <div class="z-10 relative max-w-187.5 mx-auto px-6 sm:px-4 text-center">
+        <h1 class="text-6xl sm:text-8xl font-bold judson-bold">{title}</h1>
+        <p class="text-base sm:text-xl text-gray-700 font-semibold">{subtitle1}</p>
+        {subtitle2 && <p class="text-base sm:text-xl text-gray-700 font-semibold">{subtitle2}</p>}
     </div>
 </section>
 

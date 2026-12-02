@@ -56,3 +56,8 @@ const { title, description, image = FallbackImage } = Astro.props;
 <meta property="twitter:title" content={title} />
 <meta property="twitter:description" content={description} />
 <meta property="twitter:image" content={new URL(image.src, Astro.url)} />
+
+<script>
+	import { trackVisit } from "../lib/api";
+	trackVisit(location.pathname);
+</script>

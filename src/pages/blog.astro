@@ -12,6 +12,13 @@ import { api, mediaUrl } from "../lib/api";
 import export_1 from "../assets/expert_1.jpg";
 import Quotespace from "../components/Quotespace.astro";
 
+let hero: Awaited<ReturnType<typeof api.bigHero>> = null;
+try {
+	hero = await api.bigHero("blog");
+} catch {
+	hero = null;
+}
+
 let articles: Awaited<ReturnType<typeof api.news>> = [];
 try {
 	const all = await api.news();
@@ -46,9 +53,10 @@ const restArticles = articles.filter((a) => a.priority === 0);
 		<Header />
 
 		<HeroSection
-			title="Actualités"
-			subtitle1="Suivez les dernières nouvelles, initiatives et avancées autour de l'autisme au Cameroun."
-			subtitle2=""
+			title={hero?.title ?? "Actualités"}
+			subtitle1={hero?.subtitle1 ?? "Suivez les dernières nouvelles, initiatives et avancées autour de l'autisme au Cameroun."}
+			subtitle2={hero?.subtitle2 ?? ""}
+			image={mediaUrl(hero?.image ?? null)}
 			height="70vh"
 		/>
 

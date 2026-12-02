@@ -1,0 +1,31 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import AdminPageViews from "../../components/admin/AdminPageViews";
+import AdminCountryViews from "../../components/admin/AdminCountryViews";
+
+const token = Astro.cookies.get("admin_token")?.value ?? "";
+---
+
+<AdminLayout title='Statistiques de visites' active='stats'>
+  <div class='grid grid-cols-1 lg:grid-cols-2 gap-6'>
+    <section id='pages' class='bg-white border border-gray-200 rounded-2xl p-6 scroll-mt-6'>
+      <div class='mb-4'>
+        <h2 class='text-base font-bold text-gray-900'>Toutes les pages visitées</h2>
+        <p class='text-xs text-gray-400 mt-0.5'>
+          Répartition complète des visites par page
+        </p>
+      </div>
+      <AdminPageViews token={token} limit={500} client:load />
+    </section>
+
+    <section id='countries' class='bg-white border border-gray-200 rounded-2xl p-6 scroll-mt-6'>
+      <div class='mb-4'>
+        <h2 class='text-base font-bold text-gray-900'>Tous les pays</h2>
+        <p class='text-xs text-gray-400 mt-0.5'>
+          Origine géographique complète des visiteurs
+        </p>
+      </div>
+      <AdminCountryViews token={token} limit={500} client:load />
+    </section>
+  </div>
+</AdminLayout>

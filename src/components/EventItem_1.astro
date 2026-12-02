@@ -32,15 +32,15 @@ const urlTitle = "lire plus";
 ---
 
 <div class='flex flex-col gap-4 items-start bg-gray-100'>
-    <div class='flex w-full justify-between px-6 pt-6'>
+    <div class='flex w-full justify-between px-4 sm:px-6 pt-6'>
         <a href={url} class='flex flex-col w-[60%]'>
-            <span class='hover:underline font-black text-lg line-height'
+            <span class='hover:underline font-black text-base sm:text-lg line-height'
                 >{date}</span
             >
-            <span class='text-lg line-height text-gray-700 mt-2'
+            <span class='text-base sm:text-lg line-height text-gray-700 mt-2'
                 >{time}</span
             >
-            <span class='text-lg line-height mt-2'
+            <span class='text-base sm:text-lg line-height mt-2'
                 >{location}</span
             >
         </a>
@@ -48,13 +48,13 @@ const urlTitle = "lire plus";
             <img src={imageSrc} alt={imageAlt} />
         </a>
     </div>
-    <div class='px-6 pb-6 flex-1'>
-        <a href={url} class='flex flex-col justify-between w-full h-[376px]'>
+    <div class='px-4 sm:px-6 pb-6 flex-1 w-full'>
+        <a href={url} class='flex flex-col justify-between w-full sm:h-94'>
             <span class='flex flex-col gap-4'>
-                <span class='hover:underline judson-bold text-3xl line-height'
+                <span class='hover:underline judson-bold text-xl sm:text-2xl lg:text-3xl line-height'
                     >{title}</span
                 >
-                <span class='text-lg line-height'>{subtitle_substring}</span>
+                <span class='text-base sm:text-lg line-height'>{subtitle_substring}</span>
             </span>
 
     

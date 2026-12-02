@@ -14,11 +14,51 @@ import Dote from "../components/Dote.astro";
 import Quotespace from "../components/Quotespace.astro";
 import ArticlesItems from "../components/ArticlesItems.astro";
 import ArticleItem from "../components/ArticleItem_2.astro";
-import EventItem from "../components/EventItem_1.astro";
 import JoinCta from "../components/JoinCta.astro";
 import PartnersMarquee from "../components/PartnersMarquee.astro";
+import { api, mediaUrl } from "../lib/api";
 
 export const prerender = true;
+
+type NewsItem = Awaited<ReturnType<typeof api.news>>[number];
+
+let hero: Awaited<ReturnType<typeof api.bigHero>> = null;
+try {
+	hero = await api.bigHero("home");
+} catch {
+	hero = null;
+}
+
+let testimonialImportant: NewsItem | null = null;
+let testimonialRecent: NewsItem[] = [];
+try {
+	const all = await api.news();
+	const temoignages = all
+		.filter(
+			(n) => n.published && n.category?.trim().toLowerCase() === "temoignage",
+		)
+		.sort((a, b) => {
+			const dateA = a.published_at ?? a.created_at;
+			const dateB = b.published_at ?? b.created_at;
+			return new Date(dateB).getTime() - new Date(dateA).getTime();
+		});
+
+	// On ne pioche l'article "important" que parmi les plus récents,
+	// pour garantir qu'il reste pertinent (pas un ancien témoignage).
+	const recentPool = temoignages.slice(0, 4);
+	testimonialImportant =
+		recentPool.length > 0
+			? recentPool.reduce((best, current) =>
+					current.priority > best.priority ? current : best,
+				)
+			: null;
+	testimonialRecent = recentPool
+		.filter((n) => n.id !== testimonialImportant?.id)
+		.slice(0, 3);
+} catch {
+	testimonialImportant = null;
+	testimonialRecent = [];
+}
 ---
 
 <!doctype html>
@@ -28,17 +68,28 @@ export const prerender = true;
 	</head>
 	<body>
 		<Header />
-		<HeroSection />
+		<HeroSection
+			title={hero?.title}
+			subtitle1={hero?.subtitle1 ?? undefined}
+			subtitle2={hero ? (hero.subtitle2 ?? "") : undefined}
+			image={mediaUrl(hero?.image ?? null)}
+		/>
 		<section>
 			<Container>
 				<Title
 					title='Comment les experts en parlent'
 					subtitle="Découvrez les perspectives de professionnels spécialisés dans l'autisme."
 				/>
-				<div class='grid grid-cols-1 lg:grid-cols-3 gap-6'>
-					<ExpertView src={export_1} alt='Expert 1' />
-					<ExpertView src={export_2} alt='Expert 2' />
-					<ExpertView src={export_3} alt='Expert 3' />
+				<div class='flex overflow-x-auto snap-x snap-mandatory gap-6 -mx-4 px-4 pb-4 scrollbar-hide lg:grid lg:grid-cols-3 lg:overflow-visible lg:mx-0 lg:px-0 lg:pb-0'>
+					<div class='min-w-[85%] snap-center lg:min-w-0'>
+						<ExpertView src={export_1} alt='Expert 1' />
+					</div>
+					<div class='min-w-[85%] snap-center lg:min-w-0'>
+						<ExpertView src={export_2} alt='Expert 2' />
+					</div>
+					<div class='min-w-[85%] snap-center lg:min-w-0'>
+						<ExpertView src={export_3} alt='Expert 3' />
+					</div>
 				</div>
 				<!-- <Dote /> -->
 			</Container>
@@ -59,7 +110,7 @@ export const prerender = true;
 					url='/expert-views'
 					urlText="Lire tout l'article pour apprendre plus"
 				/>
-				<div class='grid grid-cols-2 gap-12 mt-20 mb-40'>
+				<div class='grid grid-cols-1 sm:grid-cols-2 gap-8 lg:gap-12 mt-10 lg:mt-20 mb-20 lg:mb-40'>
 					<ArticlesItems
 						title='Lorem ipsum dolor sit amet, consectetur adipiscing elit'
 					/>
@@ -73,38 +124,53 @@ export const prerender = true;
 						title='Lorem ipsum dolor sit amet, consectetur adipiscing elit'
 					/>
 				</div>
-				<Title
-					title='Le vécu des personnes autistes et autres'
-					subtitle='Découvrez comment apporter des solutions adaptées aux besoins des personnes autistes.'
-					readmore={true}
-					url='/expert-views'
-					urlText='Voir tous les conseils'
-				/>
-				<Quotespace
-					src={export_1.src}
-					alt='Expert 1'
-					url='/expert-views'
-					urlText="Lire tout l'article pour apprendre plus"
-				/>
-				<div class='grid grid-cols-3 gap-8 mt-20 mb-40'>
-					<ArticleItem
-						title='Lorem ipsum dolor sit amet, consectetur adipiscing elit'
+				{
+					testimonialImportant && (
+						<Title
+							title='Témoignages'
+							subtitle='Découvrez les expériences vécues par des personnes autistes et leurs familles.'
+							readmore={true}
+							url='/blog'
+							urlText='Voir tous les témoignages'
+						/>
+					)
+				}
+				{	testimonialImportant && (
+					<Quotespace
+						src={
+							mediaUrl(
+								testimonialImportant.specialist_image ??
+									testimonialImportant.cover_image,
+							) ?? export_1.src
+						}
+						alt={testimonialImportant.title}
+						url={`/blog/${testimonialImportant.slug ?? testimonialImportant.id}`}
+						urlText="Lire tout l'article pour apprendre plus"
+						quote={testimonialImportant.quote ??
+							testimonialImportant.excerpt ??
+							undefined}
+						author={testimonialImportant.author ?? undefined}
+						role={testimonialImportant.category ?? undefined}
 					/>
-					<ArticleItem
-						title='Lorem ipsum dolor sit amet, consectetur adipiscing elit'
-					/>
-					<ArticleItem
-						title='Lorem ipsum dolor sit amet, consectetur adipiscing elit'
-					/>
-					<EventItem
-						title='Lorem ipsum dolor sit amet, consectetur adipiscing elit'
-					/>
-					<EventItem
-						title='Lorem ipsum dolor sit amet, consectetur adipiscing elit'
-					/>
-					<EventItem
-						title='Lorem ipsum dolor sit amet, consectetur adipiscing elit'
-					/>
+				)}
+				<div class='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 mt-10 lg:mt-20 mb-20 lg:mb-40'>
+					{
+						testimonialRecent.length > 0 ? (
+							testimonialRecent.map((item) => (
+								<ArticleItem
+									title={item.title}
+									subtitle={item.excerpt ?? undefined}
+									imageSrc={mediaUrl(item.cover_image) ?? undefined}
+									imageAlt={item.title}
+									url={`/blog/${item.slug ?? item.id}`}
+								/>
+							))
+						) : (
+							<p class='col-span-full text-center text-gray-500'>
+								Aucun témoignage à afficher pour le moment.
+							</p>
+						)
+					}
 				</div>
 			</Container>
 		</section>
@@ -114,3 +180,13 @@ export const prerender = true;
 		<Footer />
 	</body>
 </html>
+
+<style>
+	.scrollbar-hide {
+		scrollbar-width: none;
+		-ms-overflow-style: none;
+	}
+	.scrollbar-hide::-webkit-scrollbar {
+		display: none;
+	}
+</style>

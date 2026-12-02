@@ -2,12 +2,50 @@
 import AdminLayout from "../../layouts/AdminLayout.astro";
 import AdminActivity from "../../components/admin/AdminActivity";
 import AdminDashboardCards from "../../components/admin/AdminDashboardCards";
+import AdminPageViews from "../../components/admin/AdminPageViews";
+import AdminCountryViews from "../../components/admin/AdminCountryViews";
 
 const token = Astro.cookies.get("admin_token")?.value ?? "";
 ---
 
 <AdminLayout title='Tableau de bord' active='dashboard'>
   <AdminDashboardCards token={token} client:load />
+
+  <div class='grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6'>
+    <section class='bg-white border border-gray-200 rounded-2xl p-6'>
+      <div class='flex items-center justify-between mb-4'>
+        <div>
+          <h2 class='text-base font-bold text-gray-900'>Pages les plus visitées</h2>
+          <p class='text-xs text-gray-400 mt-0.5'>
+            Répartition des visites par page
+          </p>
+        </div>
+        <a
+          href='/admin/stats#pages'
+          class='text-xs font-semibold text-[#00838f] hover:text-[#00bcd4] shrink-0'>
+          Voir tout
+        </a>
+      </div>
+      <AdminPageViews token={token} limit={10} client:load />
+    </section>
+
+    <section class='bg-white border border-gray-200 rounded-2xl p-6'>
+      <div class='flex items-center justify-between mb-4'>
+        <div>
+          <h2 class='text-base font-bold text-gray-900'>Visites par pays</h2>
+          <p class='text-xs text-gray-400 mt-0.5'>
+            Origine géographique des visiteurs
+          </p>
+        </div>
+        <a
+          href='/admin/stats#countries'
+          class='text-xs font-semibold text-[#00838f] hover:text-[#00bcd4] shrink-0'>
+          Voir tout
+        </a>
+      </div>
+      <AdminCountryViews token={token} limit={10} client:load />
+    </section>
+  </div>
 
   <section class='bg-white border border-gray-200 rounded-2xl p-6'>
     <div class='flex items-center justify-between mb-4'>

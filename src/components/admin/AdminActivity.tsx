@@ -55,20 +55,20 @@ function Thumbnail({ entry }: { entry: ActivityEntry }) {
   );
 }
 
-export default function AdminActivity({ token }: { token: string }) {
+export default function AdminActivity({ token, limit = 20 }: { token: string; limit?: number }) {
   const [entries, setEntries] = useState<ActivityEntry[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    adminApi(token).activity.list(20)
+    adminApi(token).activity.list(limit)
       .then(setEntries)
       .finally(() => setLoading(false));
-  }, []);
+  }, [limit]);
 
   if (loading) {
     return (
       <div className="divide-y divide-gray-100">
-        {[1, 2, 3, 4, 5].map((i) => (
+        {Array.from({ length: limit }, (_, i) => i).map((i) => (
           <div key={i} className="flex items-center gap-3 py-3 animate-pulse">
             <div className="w-2 h-2 rounded-full bg-gray-200 shrink-0" />
             <div className="w-9 h-9 rounded-full bg-gray-100 shrink-0" />

@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { api, adminApi, mediaUrl, type MediaFile } from "../../lib/api";
 
 const FOLDERS = [
-  "hero",
+  "big-hero",
   "news",
   "gallery",
   "events",

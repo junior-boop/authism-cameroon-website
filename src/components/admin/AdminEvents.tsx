@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { api, adminApi, mediaUrl, type Event } from "../../lib/api";
 import MediaField from "./MediaField";
 import SlugField from "./SlugField";
+import RichTextEditor from "./RichTextEditor";
 
 export default function AdminEvents({ token }: { token: string }) {
   const [items, setItems] = useState<Event[]>([]);
@@ -114,7 +115,7 @@ export default function AdminEvents({ token }: { token: string }) {
 
       {modal.open && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between px-6 py-4 border-b">
               <h2 className="font-bold text-gray-900">{modal.item ? "Modifier l'événement" : "Nouvel événement"}</h2>
               <button onClick={() => setModal({ open: false })} className="text-gray-400 hover:text-gray-600 text-xl">✕</button>
@@ -122,7 +123,7 @@ export default function AdminEvents({ token }: { token: string }) {
             <form onSubmit={handleSave} className="p-6 flex flex-col gap-4">
               <Field label="Titre *" name="title" required defaultValue={modal.item?.title} />
               <SlugField sourceName="title" defaultValue={modal.item?.slug ?? ""} />
-              <Field label="Description" name="description" textarea rows={5} defaultValue={modal.item?.description ?? ""} />
+              <RichTextEditor label="Description" name="description" rows={5} defaultValue={modal.item?.description ?? ""} token={token} defaultFolder="events" />
               <Field label="Lieu" name="location" defaultValue={modal.item?.location ?? ""} />
               <div className="grid grid-cols-2 gap-4">
                 <Field label="Date de début" name="start_date" type="date" defaultValue={modal.item?.start_date?.slice(0, 10) ?? ""} />

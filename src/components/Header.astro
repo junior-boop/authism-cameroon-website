@@ -25,6 +25,11 @@ const navLinks = [
 		label: "Évenements",
 		icon: `<rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/>`,
 	},
+	{
+		href: "/contact",
+		label: "Contact",
+		icon: `<path d="M21 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75"/><path d="M21 6.75A2.25 2.25 0 0 0 18.75 4.5h-15A2.25 2.25 0 0 0 1.5 6.75m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0l-7.5-4.615A2.25 2.25 0 0 1 1.5 6.993V6.75"/>`,
+	},
 ];
 ---
 
@@ -40,9 +45,10 @@ const navLinks = [
 			<HeaderLink href='/about'>Notre Mission</HeaderLink>
 			<HeaderLink href='/blog'>Actualités</HeaderLink>
 			<HeaderLink href='/events'>Évenements</HeaderLink>
+			<HeaderLink href='/contact'>Contact</HeaderLink>
 			<a
 				class='px-4 py-2 flex gap-2 items-center border border-[#FF5656] rounded-4xl bg-[#FF5656] text-white'
-				href='mailto:contact@regard-autist.fr'>
+				href='mailto:contact@regards-autistes.org'>
 				<span>
 					<svg
 						xmlns='http://www.w3.org/2000/svg'
@@ -83,7 +89,7 @@ const navLinks = [
 			</button>
 		</div>
 		<nav>
-			<ul class='w-full flex flex-col list-none gap-4 px-5 mt-4'>
+			<ul class='w-full flex flex-col list-none gap-4 px-4 mt-4'>
 				<span class='w-full border-t border-white/10'></span>
 				{
 					navLinks.map((link) => (
@@ -93,7 +99,7 @@ const navLinks = [
 									href={link.href}
 									class='lato-regular text-lg text-white hover:text-[#FF5656] transition-colors flex items-center gap-3 pl-4'
 								>
-									<svg
+									{/* <svg
 										xmlns='http://www.w3.org/2000/svg'
 										width='18'
 										height='18'
@@ -105,7 +111,7 @@ const navLinks = [
 										stroke-linejoin='round'
 										set:html={link.icon}
 										
-									/>
+									/> */}
 									{link.label}
 								</a>
 							</li>
@@ -115,7 +121,7 @@ const navLinks = [
 				}
 				<li class='mt-2'>
 					<a
-						href='mailto:contact@regard-autist.fr'
+						href='mailto:contact@regards-autistes.org'
 						class='lato-bold inline-flex items-center gap-2 px-4 py-2 border border-[#FF5656] rounded-4xl bg-[#FF5656] text-white w-full'>
 						<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24'>
 							<path
@@ -131,7 +137,7 @@ const navLinks = [
 	</div>
 
 	<div class='flex items-center justify-between px-5 pb-6'>
-		<p class='lato-regular text-sm text-black/60'>&copy; {new Date().getFullYear()} Regard Autiste</p>
+		<p class='lato-regular text-sm text-black/60'>&copy; {new Date().getFullYear()} Regards Autistes</p>
 		<div class='flex gap-3'>
 			<a
 				href='#'

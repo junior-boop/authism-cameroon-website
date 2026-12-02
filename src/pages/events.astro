@@ -3,75 +3,63 @@ import BaseHead from "../components/BaseHead.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import Container from "../components/Container.astro";
+import HeroSection from "../components/HeroSection.astro";
 import EventItem_1 from "../components/EventItem_1.astro";
 import EventItem_2 from "../components/EventItem_2.astro";
 import JoinCta from "../components/JoinCta.astro";
-import placeholder1 from "../assets/blog-placeholder-1.jpg";
-import placeholder2 from "../assets/blog-placeholder-2.jpg";
-import placeholder3 from "../assets/blog-placeholder-3.jpg";
-import placeholder4 from "../assets/blog-placeholder-4.jpg";
-import placeholder5 from "../assets/blog-placeholder-5.jpg";
+import { api, mediaUrl, type Event } from "../lib/api";
 
-const fakeEvents = [
-	{
-		title: "Journée de sensibilisation à l'autisme",
-		subtitle: "Ateliers, témoignages et échanges avec les familles à Yaoundé.",
-		imageSrc: placeholder1.src,
-		date: "2 avril 2026",
-		time: "de 9h00 - 16h00",
-		location: "Palais des Congrès, Yaoundé",
-	},
-	{
-		title: "Formation des enseignants sur l'inclusion scolaire",
-		subtitle: "Outils et méthodes pour accueillir les enfants autistes en classe.",
-		imageSrc: placeholder2.src,
-		date: "15 avril 2026",
-		time: "de 8h30 - 13h00",
-		location: "Lycée Général Leclerc, Yaoundé",
-	},
-	{
-		title: "Marche pour l'inclusion",
-		subtitle: "Une marche citoyenne pour sensibiliser le grand public.",
-		imageSrc: placeholder3.src,
-		date: "22 avril 2026",
-		time: "de 7h00 - 11h00",
-		location: "Boulevard du 20 mai, Douala",
-	},
-	{
-		title: "Atelier parents-enfants",
-		subtitle: "Un moment d'échange et de jeux adaptés entre parents et enfants.",
-		imageSrc: placeholder4.src,
-		date: "6 mai 2026",
-		time: "de 10h00 - 12h30",
-		location: "Centre Culturel, Douala",
-	},
-	{
-		title: "Conférence sur les troubles du spectre autistique",
-		subtitle: "Des experts partagent les avancées de la recherche.",
-		imageSrc: placeholder5.src,
-		date: "18 mai 2026",
-		time: "de 14h00 - 17h00",
-		location: "Université de Yaoundé I",
-	},
-	{
-		title: "Collecte de fonds pour les associations partenaires",
-		subtitle: "Soirée caritative au profit des associations membres du réseau.",
-		imageSrc: placeholder1.src,
-		date: "30 mai 2026",
-		time: "à partir de 18h00",
-		location: "Hôtel Mont Fébé, Yaoundé",
-	},
-	{
-		title: "Journée portes ouvertes",
-		subtitle: "Découvrez les actions menées par nos associations partenaires.",
-		imageSrc: placeholder2.src,
-		date: "12 juin 2026",
-		time: "de 9h00 - 15h00",
-		location: "Bafoussam",
-	},
-];
+function formatDate(startDate: string | null): string | undefined {
+	if (!startDate) return undefined;
+	return new Date(startDate).toLocaleDateString("fr-FR", {
+		year: "numeric",
+		month: "long",
+		day: "numeric",
+	});
+}
 
-const [cardEvents, listEvents] = [fakeEvents.slice(0, 3), fakeEvents.slice(3)];
+function formatTime(startDate: string | null, endDate: string | null): string | undefined {
+	if (!startDate) return undefined;
+	const start = new Date(startDate).toLocaleTimeString("fr-FR", {
+		hour: "2-digit",
+		minute: "2-digit",
+	});
+	if (!endDate) return `à partir de ${start}`;
+	const end = new Date(endDate).toLocaleTimeString("fr-FR", {
+		hour: "2-digit",
+		minute: "2-digit",
+	});
+	return `de ${start} - ${end}`;
+}
+
+function excerptOf(description: string | null): string | undefined {
+	if (!description) return undefined;
+	const text = description.replace(/<[^>]+>/g, "").trim();
+	return text.length > 90 ? text.slice(0, 90) + "..." : text;
+}
+
+let hero: Awaited<ReturnType<typeof api.bigHero>> = null;
+try {
+	hero = await api.bigHero("events");
+} catch {
+	hero = null;
+}
+
+let events: Event[] = [];
+try {
+	const all = await api.events();
+	events = all
+		.filter((e) => e.published)
+		.sort((a, b) => {
+			const dateA = a.start_date ?? a.created_at;
+			const dateB = b.start_date ?? b.created_at;
+			return new Date(dateA).getTime() - new Date(dateB).getTime();
+		});
+} catch {
+	events = [];
+}
+
+const [cardEvents, listEvents] = [events.slice(0, 3), events.slice(3)];
 ---
 
 <!doctype html>
@@ -85,52 +73,55 @@ const [cardEvents, listEvents] = [fakeEvents.slice(0, 3), fakeEvents.slice(3)];
 	<body>
 		<Header />
 
-		<section class="bg-gray-50">
-			<Container>
-				<div class="py-20 md:py-28 text-center max-w-2xl mx-auto">
-					<h1 class="judson-bold text-5xl md:text-6xl text-[rgb(15,18,25)]">Nos Événements</h1>
-					<p class="lato-regular text-xl text-gray-600 mt-6">
-						Rencontres, ateliers et journées de sensibilisation organisés partout au Cameroun.
-					</p>
-				</div>
-			</Container>
-		</section>
+		<HeroSection
+			title={hero?.title ?? "Événements"}
+			subtitle1={hero?.subtitle1 ?? "Rencontres, ateliers et journées de sensibilisation organisés partout au Cameroun."}
+			subtitle2={hero?.subtitle2 ?? ""}
+			image={mediaUrl(hero?.image ?? null)}
+			height="70vh"
+		/>
 
 		<section>
 			<Container>
-				<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-16 mb-16">
-					{
-						cardEvents.map((event) => (
-							<EventItem_1
-								title={event.title}
-								subtitle={event.subtitle}
-								imageSrc={event.imageSrc}
-								imageAlt={event.title}
-								date={event.date}
-								time={event.time}
-								location={event.location}
-								url="#"
-							/>
-						))
-					}
-				</div>
+				{
+					events.length > 0 ? (
+						<>
+							<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-16 mb-16">
+								{cardEvents.map((event) => (
+									<EventItem_1
+										title={event.title}
+										subtitle={excerptOf(event.description)}
+										imageSrc={mediaUrl(event.cover_image)}
+										imageAlt={event.title}
+										date={formatDate(event.start_date)}
+										time={formatTime(event.start_date, event.end_date)}
+										location={event.location ?? undefined}
+										url={`/events/${event.slug ?? event.id}`}
+									/>
+								))}
+							</div>
 
-				<div class="mb-24">
-					{
-						listEvents.map((event) => (
-							<EventItem_2
-								title={event.title}
-								subtitle={event.subtitle}
-								imageSrc={event.imageSrc}
-								imageAlt={event.title}
-								date={event.date}
-								time={event.time}
-								location={event.location}
-								url="#"
-							/>
-						))
-					}
-				</div>
+							<div class="mb-24">
+								{listEvents.map((event) => (
+									<EventItem_2
+										title={event.title}
+										subtitle={excerptOf(event.description)}
+										imageSrc={mediaUrl(event.cover_image)}
+										imageAlt={event.title}
+										date={formatDate(event.start_date)}
+										time={formatTime(event.start_date, event.end_date)}
+										location={event.location ?? undefined}
+										url={`/events/${event.slug ?? event.id}`}
+									/>
+								))}
+							</div>
+						</>
+					) : (
+						<p class="col-span-full text-center text-gray-500 lato-regular py-16">
+							Aucun événement à afficher pour le moment.
+						</p>
+					)
+				}
 			</Container>
 		</section>
 

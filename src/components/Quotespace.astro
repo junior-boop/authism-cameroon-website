@@ -26,7 +26,7 @@ const role = Astro.props.role || "Psychologue spécialisée dans l'autisme";
         {imageSrc && <img src={imageSrc} alt={imageAlt} class="h-full w-full object-cover" />}
     </cite>
     <div class="sm:flex-1 sm:pt-16">
-        <div><span class="quote judson-regular text-3xl sm:text-4xl md:text-5xl relative">{quote}</span></div>
+        <div class = "pl-4 lg:pl-0"><span class="quote judson-regular  text-3xl sm:text-4xl md:text-5xl relative">{quote}</span></div>
         <div>
             <h2 class="text-2xl font-bold judson-bold mt-9">{author}</h2>
             <p class="text-sm text-gray-700">
@@ -57,5 +57,11 @@ const role = Astro.props.role || "Psychologue spécialisée dans l'autisme";
         top: -2rem;
         left: -2rem;
         z-index: -1;
+
+        @media (max-width: 640px) {
+            top: -4rem;
+            left: -1rem;
+            z-index: 2;
+        }
     }
 </style>

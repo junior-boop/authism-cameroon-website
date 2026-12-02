@@ -1,11 +1,18 @@
 import { useState, useEffect } from "react";
-import { adminApi, mediaUrl, type BigHeroSlide } from "../../lib/api";
+import { adminApi, mediaUrl, type BigHero } from "../../lib/api";
 import MediaField from "./MediaField";
 
+const PAGES = [
+  { value: "home", label: "Accueil" },
+  { value: "blog", label: "Actualités (Blog)" },
+  { value: "events", label: "Événements" },
+  { value: "contact", label: "Contact" },
+];
+
 export default function AdminBigHero({ token }: { token: string }) {
-  const [items, setItems] = useState<BigHeroSlide[]>([]);
+  const [items, setItems] = useState<BigHero[]>([]);
   const [loading, setLoading] = useState(true);
-  const [modal, setModal] = useState<{ open: boolean; item?: BigHeroSlide }>({ open: false });
+  const [modal, setModal] = useState<{ open: boolean; item?: BigHero }>({ open: false });
   const [saving, setSaving] = useState(false);
   const [uploadPct, setUploadPct] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -17,6 +24,11 @@ export default function AdminBigHero({ token }: { token: string }) {
       .finally(() => setLoading(false));
 
   useEffect(() => { reload(); }, []);
+
+  const usedPages = new Set(items.map((i) => i.page));
+  const availablePages = PAGES.filter(
+    (p) => !usedPages.has(p.value) || p.value === modal.item?.page,
+  );
 
   async function handleSave(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -45,7 +57,7 @@ export default function AdminBigHero({ token }: { token: string }) {
   }
 
   async function handleDelete(id: string) {
-    if (!confirm("Supprimer ce slide ?")) return;
+    if (!confirm("Supprimer ce hero ?")) return;
     await adminApi(token).bigHero.delete(id);
     setItems((prev) => prev.filter((s) => s.id !== id));
   }
@@ -59,9 +71,10 @@ export default function AdminBigHero({ token }: { token: string }) {
       <div className="flex justify-end mb-4">
         <button
           onClick={() => setModal({ open: true })}
-          className="bg-[#00bcd4] hover:bg-[#00acc1] text-white font-bold px-4 py-2 rounded text-sm transition-colors"
+          disabled={availablePages.length === 0}
+          className="bg-[#00bcd4] hover:bg-[#00acc1] text-white font-bold px-4 py-2 rounded text-sm transition-colors disabled:opacity-50"
         >
-          + Nouveau slide
+          + Nouveau hero
         </button>
       </div>
 
@@ -74,33 +87,28 @@ export default function AdminBigHero({ token }: { token: string }) {
           <table className="w-full text-sm">
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
-                <th className="text-left px-4 py-3 text-gray-600 font-semibold">Image desktop</th>
-                <th className="text-left px-4 py-3 text-gray-600 font-semibold">Image mobile</th>
+                <th className="text-left px-4 py-3 text-gray-600 font-semibold">Page</th>
+                <th className="text-left px-4 py-3 text-gray-600 font-semibold">Image</th>
                 <th className="text-left px-4 py-3 text-gray-600 font-semibold">Titre</th>
-                <th className="text-left px-4 py-3 text-gray-600 font-semibold">Ordre</th>
                 <th className="text-left px-4 py-3 text-gray-600 font-semibold">Actif</th>
                 <th className="px-4 py-3" />
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {items.map((slide) => (
-                <tr key={slide.id} className="hover:bg-gray-50">
+              {items.map((item) => (
+                <tr key={item.id} className="hover:bg-gray-50">
+                  <td className="px-4 py-3 font-medium text-gray-900">
+                    {PAGES.find((p) => p.value === item.page)?.label ?? item.page}
+                  </td>
                   <td className="px-4 py-3">
-                    {mediaUrl(slide.image_desktop)
-                      ? <img src={mediaUrl(slide.image_desktop)!} alt="" className="w-20 h-12 object-cover rounded" />
+                    {mediaUrl(item.image)
+                      ? <img src={mediaUrl(item.image)!} alt="" className="w-20 h-12 object-cover rounded" />
                       : <div className="w-20 h-12 bg-gray-200 rounded" />
                     }
                   </td>
+                  <td className="px-4 py-3 text-gray-700">{item.title}</td>
                   <td className="px-4 py-3">
-                    {mediaUrl(slide.image_mobile)
-                      ? <img src={mediaUrl(slide.image_mobile)!} alt="" className="w-12 h-12 object-cover rounded" />
-                      : <div className="w-12 h-12 bg-gray-200 rounded" />
-                    }
-                  </td>
-                  <td className="px-4 py-3 font-medium text-gray-900">{slide.title}</td>
-                  <td className="px-4 py-3 text-gray-500">{slide.slide_order}</td>
-                  <td className="px-4 py-3">
-                    {slide.active ? (
+                    {item.active ? (
                       <span className="bg-green-100 text-green-700 text-xs font-semibold px-2 py-0.5 rounded-full">Oui</span>
                     ) : (
                       <span className="bg-gray-100 text-gray-500 text-xs font-semibold px-2 py-0.5 rounded-full">Non</span>
@@ -108,13 +116,13 @@ export default function AdminBigHero({ token }: { token: string }) {
                   </td>
                   <td className="px-4 py-3 text-right space-x-2">
                     <button
-                      onClick={() => setModal({ open: true, item: slide })}
+                      onClick={() => setModal({ open: true, item })}
                       className="text-blue-600 hover:text-blue-800 font-medium text-xs"
                     >
                       Modifier
                     </button>
                     <button
-                      onClick={() => handleDelete(slide.id)}
+                      onClick={() => handleDelete(item.id)}
                       className="text-red-500 hover:text-red-700 font-medium text-xs"
                     >
                       Supprimer
@@ -124,7 +132,7 @@ export default function AdminBigHero({ token }: { token: string }) {
               ))}
               {items.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-gray-400">Aucun slide</td>
+                  <td colSpan={5} className="px-4 py-8 text-center text-gray-400">Aucun hero</td>
                 </tr>
               )}
             </tbody>
@@ -137,17 +145,28 @@ export default function AdminBigHero({ token }: { token: string }) {
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between px-6 py-4 border-b">
               <h2 className="font-bold text-gray-900">
-                {modal.item ? "Modifier le slide" : "Nouveau slide"}
+                {modal.item ? "Modifier le hero" : "Nouveau hero"}
               </h2>
               <button onClick={() => setModal({ open: false })} className="text-gray-400 hover:text-gray-600 text-xl">✕</button>
             </div>
             <form onSubmit={handleSave} className="p-6 flex flex-col gap-4">
+              <label className="flex flex-col gap-1 text-sm text-gray-700">
+                Page *
+                <select
+                  name="page"
+                  required
+                  defaultValue={modal.item?.page ?? ""}
+                  className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-[#00bcd4]"
+                >
+                  <option value="" disabled>Choisir une page</option>
+                  {availablePages.map((p) => (
+                    <option key={p.value} value={p.value}>{p.label}</option>
+                  ))}
+                </select>
+              </label>
               <Field label="Titre *" name="title" required defaultValue={modal.item?.title} />
-              <Field label="Texte du bouton" name="cta_label" defaultValue={modal.item?.cta_label ?? ""} />
-              <Field label="Lien du bouton" name="cta_url" defaultValue={modal.item?.cta_url ?? ""} />
-              <div className="grid grid-cols-2 gap-4">
-                <Field label="Ordre d'affichage" name="slide_order" type="number" defaultValue={modal.item?.slide_order?.toString() ?? "0"} />
-              </div>
+              <Field label="Sous-titre 1 *" name="subtitle1" required defaultValue={modal.item?.subtitle1 ?? ""} />
+              <Field label="Sous-titre 2" name="subtitle2" defaultValue={modal.item?.subtitle2 ?? ""} />
               <label className="flex items-center gap-2 text-sm text-gray-700">
                 <input type="checkbox" name="active" value="true" defaultChecked={modal.item ? !!modal.item.active : true} />
                 Actif
@@ -155,18 +174,11 @@ export default function AdminBigHero({ token }: { token: string }) {
 
               <hr className="border-gray-100" />
               <MediaField
-                label="Image desktop / tablette (16:9 ou paysage recommandé)"
-                name="image_desktop"
+                label="Image de fond"
+                name="image"
                 token={token}
-                currentKey={modal.item?.image_desktop}
-                defaultFolder="big-hero/desktop"
-              />
-              <MediaField
-                label="Image mobile (format carré recommandé)"
-                name="image_mobile"
-                token={token}
-                currentKey={modal.item?.image_mobile}
-                defaultFolder="big-hero/mobile"
+                currentKey={modal.item?.image}
+                defaultFolder="big-hero"
               />
 
               {error && <p className="text-red-600 text-sm">{error}</p>}
