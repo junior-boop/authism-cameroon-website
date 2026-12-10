@@ -1,4 +1,6 @@
-const API_URL = 'http://localhost:8788' || 'https://autiste-serveur.godigital.workers.dev'
+const API_URL = import.meta.env.PROD
+  ? 'https://api.regards-autistes.org'
+  : 'http://localhost:8788'
 
 export function slugify(input: string | null | undefined): string {
   if (!input) return ''
@@ -138,6 +140,9 @@ export type Expert = {
   slug: string | null
   advice_title: string | null
   advice_content: string | null
+  specialty: string | null
+  bio: string | null
+  city: string | null
   featured: number
   published: number
   published_at: string | null

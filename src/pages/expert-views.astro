@@ -1,0 +1,84 @@
+---
+import BaseHead from "../components/BaseHead.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import Container from "../components/Container.astro";
+import ArticleItem_3 from "../components/ArticleItem_3.astro";
+import JoinCta from "../components/JoinCta.astro";
+import { api, mediaUrl, type Expert } from "../lib/api";
+
+let experts: Expert[] = [];
+try {
+	const all = await api.experts();
+	experts = all
+		.filter((e) => e.published)
+		.sort((a, b) => {
+			if (b.featured !== a.featured) return b.featured - a.featured;
+			const dateA = a.published_at ?? a.created_at;
+			const dateB = b.published_at ?? b.created_at;
+			return new Date(dateB).getTime() - new Date(dateA).getTime();
+		});
+} catch {
+	experts = [];
+}
+---
+
+<!doctype html>
+<html lang="fr">
+	<head>
+		<BaseHead
+			title="Conseils d'experts"
+			description="Retrouvez les conseils de nos experts et professionnels spécialisés dans l'accompagnement des personnes autistes."
+		/>
+	</head>
+	<body>
+		<Header />
+
+		<section class="bg-gray-50">
+			<Container>
+				<div class="py-20 md:py-28 text-center max-w-2xl mx-auto">
+					<h1 class="judson-bold text-5xl md:text-6xl text-[rgb(15,18,25)]">
+						Conseils d'experts
+					</h1>
+					<p class="lato-regular text-xl text-gray-600 mt-6">
+						Découvrez les perspectives et conseils de professionnels spécialisés dans
+						l'accompagnement des personnes autistes au Cameroun.
+					</p>
+				</div>
+			</Container>
+		</section>
+
+		<section>
+			<Container>
+				<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-16 mb-24">
+					{
+						experts.length > 0 ? (
+							experts.map((expert) => (
+								<ArticleItem_3
+									title={expert.advice_title ?? expert.name ?? "Conseil d'expert"}
+									subtitle={
+										expert.advice_content?.replace(/<[^>]+>/g, "") ??
+										expert.bio?.replace(/<[^>]+>/g, "") ??
+										undefined
+									}
+									imageSrc={mediaUrl(expert.photo) ?? undefined}
+									imageAlt={expert.name ?? undefined}
+									url={`/expert-views/${expert.slug ?? expert.id}`}
+									urlTitle="Lire le conseil"
+								/>
+							))
+						) : (
+							<p class="col-span-full text-center text-gray-500 lato-regular">
+								Aucun conseil à afficher pour le moment.
+							</p>
+						)
+					}
+				</div>
+			</Container>
+		</section>
+
+		<JoinCta />
+
+		<Footer />
+	</body>
+</html>

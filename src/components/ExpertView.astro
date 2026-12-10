@@ -1,26 +1,39 @@
 ---
-import { Image } from "astro:assets";
+interface Props {
+    src: string;
+    alt?: string;
+    name?: string;
+    role?: string;
+    text?: string;
+    url?: string;
+}
+
 const imageSrc = Astro.props.src;
 const imageAlt = Astro.props.alt;
 
+const name = Astro.props.name || "Dr. Jane Doe";
+const role = Astro.props.role || "Psychologue spécialisée dans l'autisme";
 const texte =
+    Astro.props.text ||
     "L'autisme est une condition neurodéveloppementale qui affecte la communication et les interactions sociales. Il est important de comprendre que chaque personne autiste est unique et mérite un soutien adapté à ses besoins.";
 const shortText = texte.length > 85 ? texte.substring(0, 85) + "..." : texte;
+const url = Astro.props.url || "/expert-views";
 ---
 
-<div class='export_view'>
+<a href={url} class='export_view'>
     <div class='images'>
-        <Image src={imageSrc} alt={imageAlt} />
+        <img src={imageSrc} alt={imageAlt} />
     </div>
     <div class='content'>
-        <h2 class='text-4xl font-bold judson-bold mb-2 z-10'>Dr. Jane Doe</h2>
-        <p class='text-sm z-10'>Psychologue spécialisée dans l'autisme</p>
+        <h2 class='text-4xl font-bold judson-bold mb-2 z-10'>{name}</h2>
+        <p class='text-sm z-10'>{role}</p>
         <p class='text-lg mt-5 font-bold z-10'>{shortText}</p>
     </div>
-</div>
+</a>
 
 <style>
     .export_view {
+        display: block;
         position: relative;
         width: 100%;
         aspect-ratio: 2/3;

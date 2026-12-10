@@ -1,0 +1,145 @@
+---
+import BaseHead from "../../components/BaseHead.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import Container from "../../components/Container.astro";
+import ProseImages from "../../components/ProseImages.astro";
+import JoinCta from "../../components/JoinCta.astro";
+import { api, mediaUrl, type Expert } from "../../lib/api";
+
+const { slug } = Astro.params;
+
+let expert: Expert | null = null;
+try {
+	const all = await api.experts();
+	expert = all.find((e) => e.slug === slug || e.id === slug) ?? null;
+} catch {
+	expert = null;
+}
+
+if (!expert) {
+	Astro.response.status = 404;
+}
+
+const publishedDate = expert?.published_at ?? expert?.created_at;
+const formattedDate = publishedDate
+	? new Date(publishedDate).toLocaleDateString("fr-FR", {
+			year: "numeric",
+			month: "long",
+			day: "numeric",
+		})
+	: null;
+---
+
+<!doctype html>
+<html lang="fr">
+	<head>
+		<BaseHead
+			title={expert ? (expert.advice_title ?? expert.name ?? "Conseil d'expert") : "Conseil introuvable"}
+			description={expert?.advice_content?.replace(/<[^>]+>/g, "").slice(0, 160) ??
+				expert?.bio?.replace(/<[^>]+>/g, "").slice(0, 160) ??
+				"Ce conseil n'a pas été trouvé."}
+		/>
+	</head>
+	<body>
+		<Header />
+
+		{
+			expert ? (
+				<>
+					<section class="bg-gray-50">
+						<Container>
+							<div class="py-16 md:py-20 flex flex-col md:flex-row items-center gap-8">
+								<div class="flex h-32 w-32 shrink-0 items-center justify-center overflow-hidden rounded-full border border-gray-200 bg-white">
+									{mediaUrl(expert.photo) ? (
+										<img
+											src={mediaUrl(expert.photo)!}
+											alt={expert.name ?? ""}
+											class="h-full w-full object-cover"
+										/>
+									) : (
+										<span class="judson-bold text-gray-400 text-center">{expert.name}</span>
+									)}
+								</div>
+								<div class="text-center md:text-left">
+									<h1 class="judson-bold text-4xl md:text-5xl text-[rgb(15,18,25)]">
+										{expert.advice_title ?? expert.name}
+									</h1>
+									{expert.advice_title && expert.name && (
+										<p class="lato-regular text-xl text-gray-600 mt-3">{expert.name}</p>
+									)}
+									{expert.specialty && <p class="lato-regular text-gray-500">{expert.specialty}</p>}
+								</div>
+							</div>
+						</Container>
+					</section>
+
+					<section>
+						<Container>
+							<div class="py-16 grid grid-cols-1 lg:grid-cols-3 gap-12">
+								<div class="lg:col-span-2">
+									<div class="flex flex-wrap items-center gap-x-3 gap-y-1 mb-8 text-sm text-gray-500 lato-regular">
+										{formattedDate && <span>{formattedDate}</span>}
+									</div>
+
+									{expert.advice_content ? (
+										<div class="text-xl prose-content lato-regular text-gray-700" set:html={expert.advice_content} />
+									) : (
+										<p class="text-xl lato-regular text-gray-500">Aucun contenu disponible pour le moment.</p>
+									)}
+
+									{expert.bio && (
+										<div class="mt-12">
+											<h2 class="judson-bold text-2xl text-[rgb(15,18,25)] mb-4">À propos</h2>
+											<div class="text-lg prose-content lato-regular text-gray-700" set:html={expert.bio} />
+										</div>
+									)}
+								</div>
+
+								<aside class="bg-gray-100 p-6 h-fit">
+									<h2 class="judson-bold text-xl text-[rgb(15,18,25)] mb-4">Contact</h2>
+									<ul class="lato-regular text-gray-700 space-y-3">
+										{expert.city && <li>{expert.city}</li>}
+										{expert.email && (
+											<li>
+												<a href={`mailto:${expert.email}`} class="hover:text-[#FF5656] transition-colors">
+													{expert.email}
+												</a>
+											</li>
+										)}
+										{expert.phone && (
+											<li>
+												<a href={`tel:${expert.phone}`} class="hover:text-[#FF5656] transition-colors">
+													{expert.phone}
+												</a>
+											</li>
+										)}
+									</ul>
+								</aside>
+							</div>
+						</Container>
+					</section>
+				</>
+			) : (
+				<section>
+					<Container>
+						<div class="py-24 text-center">
+							<h1 class="judson-bold text-4xl text-[rgb(15,18,25)]">Conseil introuvable</h1>
+							<p class="lato-regular text-gray-600 mt-4">
+								Ce conseil n'existe pas ou a été retiré.
+							</p>
+							<a href="/expert-views" class="lato-bold text-[#FF5656] hover:underline mt-6 inline-block">
+								Retour aux conseils d'experts
+							</a>
+						</div>
+					</Container>
+				</section>
+			)
+		}
+
+		<JoinCta />
+
+		<Footer />
+		<ProseImages />
+	</body>
+</html>

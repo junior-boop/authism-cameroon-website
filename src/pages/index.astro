@@ -10,7 +10,6 @@ import ExpertView from "../components/ExpertView.astro";
 import export_1 from "../assets/expert_1.jpg";
 import export_2 from "../assets/expert_2.jpg";
 import export_3 from "../assets/expert_3.jpg";
-import Dote from "../components/Dote.astro";
 import Quotespace from "../components/Quotespace.astro";
 import ArticlesItems from "../components/ArticlesItems.astro";
 import ArticleItem from "../components/ArticleItem_2.astro";
@@ -21,6 +20,7 @@ import { api, mediaUrl } from "../lib/api";
 export const prerender = true;
 
 type NewsItem = Awaited<ReturnType<typeof api.news>>[number];
+type ExpertItem = Awaited<ReturnType<typeof api.experts>>[number];
 
 let hero: Awaited<ReturnType<typeof api.bigHero>> = null;
 try {
@@ -29,6 +29,32 @@ try {
 	hero = null;
 }
 
+let expertsShowcase: ExpertItem[] = [];
+let dailyLifeAdvices: ExpertItem[] = [];
+try {
+	const allExperts = await api.experts();
+	const byFeaturedThenRecency = (a: ExpertItem, b: ExpertItem) => {
+		if (b.featured !== a.featured) return b.featured - a.featured;
+		const dateA = a.published_at ?? a.created_at;
+		const dateB = b.published_at ?? b.created_at;
+		return new Date(dateB).getTime() - new Date(dateA).getTime();
+	};
+
+	expertsShowcase = allExperts
+		.filter((e) => e.published)
+		.sort(byFeaturedThenRecency)
+		.slice(0, 3);
+
+	dailyLifeAdvices = allExperts
+		.filter((e) => e.published && e.advice_title)
+		.sort(byFeaturedThenRecency)
+		.slice(0, 4);
+} catch {
+	expertsShowcase = [];
+	dailyLifeAdvices = [];
+}
+
+let firstTestimonial: NewsItem | null = null;
 let testimonialImportant: NewsItem | null = null;
 let testimonialRecent: NewsItem[] = [];
 try {
@@ -43,6 +69,8 @@ try {
 			return new Date(dateB).getTime() - new Date(dateA).getTime();
 		});
 
+	firstTestimonial = temoignages[0] ?? null;
+
 	// On ne pioche l'article "important" que parmi les plus récents,
 	// pour garantir qu'il reste pertinent (pas un ancien témoignage).
 	const recentPool = temoignages.slice(0, 4);
@@ -56,6 +84,7 @@ try {
 		.filter((n) => n.id !== testimonialImportant?.id)
 		.slice(0, 3);
 } catch {
+	firstTestimonial = null;
 	testimonialImportant = null;
 	testimonialRecent = [];
 }
@@ -81,15 +110,28 @@ try {
 					subtitle="Découvrez les perspectives de professionnels spécialisés dans l'autisme."
 				/>
 				<div class='flex overflow-x-auto snap-x snap-mandatory gap-6 -mx-4 px-4 pb-4 scrollbar-hide lg:grid lg:grid-cols-3 lg:overflow-visible lg:mx-0 lg:px-0 lg:pb-0'>
-					<div class='min-w-[85%] snap-center lg:min-w-0'>
-						<ExpertView src={export_1} alt='Expert 1' />
-					</div>
-					<div class='min-w-[85%] snap-center lg:min-w-0'>
-						<ExpertView src={export_2} alt='Expert 2' />
-					</div>
-					<div class='min-w-[85%] snap-center lg:min-w-0'>
-						<ExpertView src={export_3} alt='Expert 3' />
-					</div>
+					{
+						expertsShowcase.length > 0 ? (
+							expertsShowcase.map((expert, i) => (
+								<div class='min-w-[85%] snap-center lg:min-w-0'>
+									<ExpertView
+										src={mediaUrl(expert.photo) ?? [export_1, export_2, export_3][i % 3].src}
+										alt={expert.name ?? `Expert ${i + 1}`}
+										name={expert.name ?? undefined}
+										role={expert.specialty ?? undefined}
+										text={expert.bio ?? expert.advice_content ?? undefined}
+										url={`/expert-views/${expert.slug ?? expert.id}`}
+									/>
+								</div>
+							))
+						) : (
+							[export_1, export_2, export_3].map((img, i) => (
+								<div class='min-w-[85%] snap-center lg:min-w-0'>
+									<ExpertView src={img.src} alt={`Expert ${i + 1}`} />
+								</div>
+							))
+						)
+					}
 				</div>
 				<!-- <Dote /> -->
 			</Container>
@@ -97,7 +139,8 @@ try {
 		<PartnersMarquee />
 		<section>
 			<Container>	
-				<Title
+				<div>
+					<Title
 					title='Dans la vie de tous les jours'
 					subtitle='Découvrez comment apporter des solutions adaptées aux besoins des personnes autistes.'
 					readmore={true}
@@ -105,24 +148,42 @@ try {
 					urlText='Voir tous les conseils'
 				/>
 				<Quotespace
-					src={export_1.src}
-					alt='Expert 1'
-					url='/expert-views'
+					src={
+						mediaUrl(
+							firstTestimonial?.specialist_image ??
+								firstTestimonial?.cover_image,
+						) ?? export_1.src
+					}
+					alt={firstTestimonial?.title ?? "Expert 1"}
+					url={
+						firstTestimonial
+							? `/blog/${firstTestimonial.slug ?? firstTestimonial.id}`
+							: "/expert-views"
+					}
 					urlText="Lire tout l'article pour apprendre plus"
+					quote={firstTestimonial?.quote ?? firstTestimonial?.excerpt ?? undefined}
+					author={firstTestimonial?.author ?? undefined}
+					role={firstTestimonial?.category ?? undefined}
 				/>
 				<div class='grid grid-cols-1 sm:grid-cols-2 gap-8 lg:gap-12 mt-10 lg:mt-20 mb-20 lg:mb-40'>
-					<ArticlesItems
-						title='Lorem ipsum dolor sit amet, consectetur adipiscing elit'
-					/>
-					<ArticlesItems
-						title='Lorem ipsum dolor sit amet, consectetur adipiscing elit'
-					/>
-					<ArticlesItems
-						title='Lorem ipsum dolor sit amet, consectetur adipiscing elit'
-					/>
-					<ArticlesItems
-						title='Lorem ipsum dolor sit amet, consectetur adipiscing elit'
-					/>
+					{
+						dailyLifeAdvices.length > 0 ? (
+							dailyLifeAdvices.map((expert) => (
+								<ArticlesItems
+									title={expert.advice_title ?? undefined}
+									subtitle={expert.advice_content ?? undefined}
+									imageSrc={mediaUrl(expert.photo) ?? undefined}
+									imageAlt={expert.name ?? undefined}
+									url='/expert-views'
+								/>
+							))
+						) : (
+							<p class='col-span-full text-center text-gray-500'>
+								Aucun conseil à afficher pour le moment.
+							</p>
+						)
+					}
+				</div>
 				</div>
 				{
 					testimonialImportant && (
