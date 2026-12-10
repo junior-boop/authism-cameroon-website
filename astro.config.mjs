@@ -14,9 +14,10 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   site: 'https://example.com',
   integrations: [mdx(), sitemap(), react()],
-  adapter: cloudflare(),
   output: 'server',
-
+  adapter: cloudflare({
+    imageService: 'compile', // images optimisées au build, pas de sharp au runtime
+  }),
   vite: {
     plugins: [tailwindcss()],
   },
