@@ -1,0 +1,27 @@
+---
+interface Props {
+	title: string;
+	text: string;
+	imageSrc?: string;
+	imageAlt?: string;
+	reverse?: boolean;
+}
+
+const { title, text, imageSrc, imageAlt = "", reverse = false } = Astro.props;
+---
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-start border-t border-[#FF5656]/30 pt-10">
+	<div class={reverse ? "lg:order-2" : ""}>
+		{
+			imageSrc ? (
+				<img src={imageSrc} alt={imageAlt} class="w-full h-72 lg:h-[640px] object-cover aspect-square" />
+			) : (
+				<div class="w-full h-72 lg:h-[640px] bg-gray-200 aspect-square" />
+			)
+		}
+	</div>
+	<div class={reverse ? "lg:order-1" : ""}>
+		<h3 class="judson-bold text-3xl md:text-5xl text-[rgb(15,18,25)]">{title}</h3>
+		<p class="lato-regular text-base lg:text-xl text-gray-600 mt-5 leading-relaxed">{text}</p>
+	</div>
+</div>

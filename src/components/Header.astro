@@ -37,7 +37,7 @@ const navLinks = [
 	<nav>
 		<div>
 			<a href='/' class='flex items-center gap-2'>
-				<Image src={images} alt={SITE_TITLE} class='h-4 h-[48px] w-auto' />
+				<Image src={images} alt={SITE_TITLE} class='h-[32px] lg:h-[48px] w-auto' />
 			</a>
 		</div>
 		<div class='internal-links hidden lg:flex'>
@@ -70,7 +70,7 @@ const navLinks = [
 			type='button'
 			data-menu-open
 			aria-label='Ouvrir le menu'
-			class='flex lg:hidden items-center justify-center h-11 w-11 text-black'>
+			class='flex lg:hidden items-center justify-center h-9 w-9 text-black'>
 			<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Remix Icon by Remix Design - https://github.com/cyberalien/RemixIcon/blob/master/License --><path fill="currentColor" d="M3 4h18v2H3zm6 7h12v2H9zm-6 7h18v2H3z"/></svg>
 		</button>
 	</nav>
@@ -260,6 +260,14 @@ const navLinks = [
 	@media (max-width: 720px) {
 		.social-links {
 			display: none;
+		}
+	}
+	@media (max-width: 1023px) {
+		header {
+			max-height: 52px;
+		}
+		nav {
+			padding: 0.5em 1em;
 		}
 	}
 </style>

@@ -1,0 +1,17 @@
+---
+interface Props {
+	quote: string;
+	author: string;
+}
+
+const { quote, author } = Astro.props;
+---
+
+<blockquote class="border-l-2 border-[#FF5656]/40 pl-6 md:pl-10">
+	<p class="judson-regular text-3xl md:text-5xl leading-snug text-[rgb(15,18,25)]">
+		« {quote} »
+	</p>
+	<cite class="lato-bold italic text-lg text-gray-700 mt-4 block">
+		– {author}
+	</cite>
+</blockquote>

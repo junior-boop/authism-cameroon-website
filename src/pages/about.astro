@@ -1,65 +1,206 @@
 ---
-import AboutHeroImage from '../assets/blog-placeholder-about.jpg';
-import Layout from '../layouts/BlogPost.astro';
+import BaseHead from "../components/BaseHead.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import Container from "../components/Container.astro";
+import JoinCta from "../components/JoinCta.astro";
+import SplitFeature from "../components/SplitFeature.astro";
+import HeroSection from "../components/HeroSection.astro";
+import Quote from "../components/Quote.astro";
+import { api, mediaUrl } from "../lib/api";
+import heroImage from "../assets/blog-placeholder-about.jpg";
+import historyImage from "../assets/hero_1.jpg";
+import impactImage from "../assets/hero_2.jpg";
 
 export const prerender = true;
+
+let hero: Awaited<ReturnType<typeof api.bigHero>> = null;
+try {
+	hero = await api.bigHero("about");
+} catch {
+	hero = null;
+}
+
+const values = [
+	{
+		title: "Écoute & bienveillance",
+		text: "Chaque famille est accueillie sans jugement, avec une attention réelle à son vécu et à ses besoins propres.",
+		icon: `<path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5C2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3C19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z"/>`,
+	},
+	{
+		title: "Inclusion",
+		text: "Nous défendons une société où chaque personne autiste trouve sa place : à l'école, au travail et dans la vie sociale.",
+		icon: `<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17.5" cy="9.5" r="2.3"/><path d="M14 20a4.2 4.2 0 0 1 8.4 0"/>`,
+	},
+	{
+		title: "Sensibilisation",
+		text: "Nous informons le grand public pour faire reculer les préjugés et faire progresser la compréhension de l'autisme.",
+		icon: `<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a9 9 0 0 1 0 12"/>`,
+	},
+	{
+		title: "Collaboration",
+		text: "Nous relions familles, associations et professionnels pour construire ensemble des solutions durables.",
+		icon: `<circle cx="7" cy="12" r="3.2"/><circle cx="17" cy="7" r="3.2"/><circle cx="17" cy="17" r="3.2"/><path d="M9.8 10.6 14.2 8.4M9.8 13.4l4.4 2.2"/>`,
+	},
+];
+
+const steps = [
+	{
+		number: "01",
+		title: "Informer",
+		text: "Nous partageons des contenus fiables sur l'autisme : signes, diagnostic, accompagnement et droits des personnes concernées.",
+	},
+	{
+		number: "02",
+		title: "Connecter",
+		text: "Nous mettons en réseau les familles avec des associations et des experts présents partout au Cameroun.",
+	},
+	{
+		number: "03",
+		title: "Accompagner",
+		text: "Nous soutenons les familles dans la durée, de l'annonce du diagnostic jusqu'à l'inclusion scolaire et sociale.",
+	},
+];
 ---
 
-<Layout
-	title="About Me"
-	description="Lorem ipsum dolor sit amet"
-	pubDate={new Date('August 08 2021')}
-	heroImage={AboutHeroImage}
->
-	<p>
-		Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut
-		labore et dolore magna aliqua. Vitae ultricies leo integer malesuada nunc vel risus commodo
-		viverra. Adipiscing enim eu turpis egestas pretium. Euismod elementum nisi quis eleifend quam
-		adipiscing. In hac habitasse platea dictumst vestibulum. Sagittis purus sit amet volutpat. Netus
-		et malesuada fames ac turpis egestas. Eget magna fermentum iaculis eu non diam phasellus
-		vestibulum lorem. Varius sit amet mattis vulputate enim. Habitasse platea dictumst quisque
-		sagittis. Integer quis auctor elit sed vulputate mi. Dictumst quisque sagittis purus sit amet.
-	</p>
+<!doctype html>
+<html lang="fr">
+	<head>
+		<BaseHead
+			title="Notre Mission"
+			description="Regards Autistes accompagne les personnes autistes et leurs familles au Cameroun à travers l'information, le soutien et la mise en réseau d'associations engagées."
+		/>
+	</head>
+	<body>
+		<Header />
 
-	<p>
-		Morbi tristique senectus et netus. Id semper risus in hendrerit gravida rutrum quisque non
-		tellus. Habitasse platea dictumst quisque sagittis purus sit amet. Tellus molestie nunc non
-		blandit massa. Cursus vitae congue mauris rhoncus. Accumsan tortor posuere ac ut. Fringilla urna
-		porttitor rhoncus dolor. Elit ullamcorper dignissim cras tincidunt lobortis. In cursus turpis
-		massa tincidunt dui ut ornare lectus. Integer feugiat scelerisque varius morbi enim nunc.
-		Bibendum neque egestas congue quisque egestas diam. Cras ornare arcu dui vivamus arcu felis
-		bibendum. Dignissim suspendisse in est ante in nibh mauris. Sed tempus urna et pharetra pharetra
-		massa massa ultricies mi.
-	</p>
+		<HeroSection
+			title={hero?.title ?? "Notre Mission"}
+			subtitle1={hero?.subtitle1 ?? "Faire de l'autisme une réalité comprise, acceptée et accompagnée, partout au Cameroun."}
+			subtitle2={hero?.subtitle2 ?? ""}
+			image={mediaUrl(hero?.image ?? null)}
+			height="60vh"
+		/>
 
-	<p>
-		Mollis nunc sed id semper risus in. Convallis a cras semper auctor neque. Diam sit amet nisl
-		suscipit. Lacus viverra vitae congue eu consequat ac felis donec. Egestas integer eget aliquet
-		nibh praesent tristique magna sit amet. Eget magna fermentum iaculis eu non diam. In vitae
-		turpis massa sed elementum. Tristique et egestas quis ipsum suspendisse ultrices. Eget lorem
-		dolor sed viverra ipsum. Vel turpis nunc eget lorem dolor sed viverra. Posuere ac ut consequat
-		semper viverra nam. Laoreet suspendisse interdum consectetur libero id faucibus. Diam phasellus
-		vestibulum lorem sed risus ultricies tristique. Rhoncus dolor purus non enim praesent elementum
-		facilisis. Ultrices tincidunt arcu non sodales neque. Tempus egestas sed sed risus pretium quam
-		vulputate. Viverra suspendisse potenti nullam ac tortor vitae purus faucibus ornare. Fringilla
-		urna porttitor rhoncus dolor purus non. Amet dictum sit amet justo donec enim.
-	</p>
+		<section>
+			<Container>
+				<div class="py-16 md:py-20">
+					<Quote
+						quote="Si vous avez rencontré une personne autiste, vous avez rencontré UNE personne autiste"
+						author="Dr. Stephen Shore"
+					/>
+				</div>
+			</Container>
+		</section>
 
-	<p>
-		Mattis ullamcorper velit sed ullamcorper morbi tincidunt. Tortor posuere ac ut consequat semper
-		viverra. Tellus mauris a diam maecenas sed enim ut sem viverra. Venenatis urna cursus eget nunc
-		scelerisque viverra mauris in. Arcu ac tortor dignissim convallis aenean et tortor at. Curabitur
-		gravida arcu ac tortor dignissim convallis aenean et tortor. Egestas tellus rutrum tellus
-		pellentesque eu. Fusce ut placerat orci nulla pellentesque dignissim enim sit amet. Ut enim
-		blandit volutpat maecenas volutpat blandit aliquam etiam. Id donec ultrices tincidunt arcu. Id
-		cursus metus aliquam eleifend mi.
-	</p>
+		<section>
+			<Container>
+				<div class="py-16 md:py-24 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+					<img
+						src={heroImage.src}
+						alt="Accompagnement d'une personne autiste"
+						class="w-full h-80 lg:h-full object-cover rounded-2xl"
+					/>
+					<div>
+						<h2 class="judson-bold text-3xl md:text-4xl text-[rgb(15,18,25)]">Pourquoi nous existons</h2>
+						<p class="lato-regular text-lg text-gray-600 mt-6">
+							Au Cameroun, l'autisme reste mal connu : diagnostics tardifs, familles isolées, manque
+							d'accès à des professionnels formés. Beaucoup de parents se retrouvent seuls face à des
+							questions essentielles, sans savoir vers qui se tourner.
+						</p>
+						<p class="lato-regular text-lg text-gray-600 mt-4">
+							Regards Autistes est né de ce constat : rassembler en un seul endroit l'information, les
+							témoignages, les experts et les associations qui accompagnent déjà les personnes autistes,
+							pour que plus aucune famille n'ait à affronter cela seule.
+						</p>
+					</div>
+				</div>
+			</Container>
+		</section>
 
-	<p>
-		Tempus quam pellentesque nec nam aliquam sem. Risus at ultrices mi tempus imperdiet. Id porta
-		nibh venenatis cras sed felis eget velit. Ipsum a arcu cursus vitae. Facilisis magna etiam
-		tempor orci eu lobortis elementum. Tincidunt dui ut ornare lectus sit. Quisque non tellus orci
-		ac. Blandit libero volutpat sed cras. Nec tincidunt praesent semper feugiat nibh sed pulvinar
-		proin gravida. Egestas integer eget aliquet nibh praesent tristique magna.
-	</p>
-</Layout>
+		<section>
+			<Container>
+				<div class="py-16 md:py-24 flex flex-col gap-16 lg:gap-20">
+					<SplitFeature
+						title="Une histoire née de l'engagement"
+						text="Regards Autistes est parti d'un simple constat : des familles livrées à elles-mêmes, faute d'un lieu unique où trouver des réponses fiables. Nous avons réuni des parents, des professionnels et des associations autour d'un même objectif, rendre l'information et le soutien accessibles à tous."
+						imageSrc={historyImage.src}
+						imageAlt="Naissance de l'engagement de Regards Autistes"
+					/>
+					<SplitFeature
+						title="Un impact qui grandit chaque jour"
+						text="D'année en année, notre réseau s'élargit : plus d'associations partenaires, plus d'experts mobilisés, plus de familles accompagnées à travers tout le Cameroun. Chaque nouvelle rencontre renforce notre conviction qu'aucune famille ne doit affronter l'autisme seule."
+						imageSrc={impactImage.src}
+						imageAlt="Impact grandissant de Regards Autistes"
+						reverse
+					/>
+				</div>
+			</Container>
+		</section>
+
+		<section class="bg-gray-50">
+			<Container>
+				<div class="py-16 md:py-24">
+					<div class="text-center max-w-2xl mx-auto">
+						<h2 class="judson-bold text-3xl md:text-4xl text-[rgb(15,18,25)]">Ce qui nous guide</h2>
+						<p class="lato-regular text-lg text-gray-600 mt-4">
+							Quatre principes qui orientent chacune de nos actions sur le terrain.
+						</p>
+					</div>
+					<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
+						{
+							values.map((value) => (
+								<div class="bg-white rounded-2xl p-6">
+									<div class="flex items-center justify-center w-12 h-12 rounded-full bg-[#FF5656]/10 text-[#FF5656]">
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width="22"
+											height="22"
+											viewBox="0 0 24 24"
+											fill="none"
+											stroke="currentColor"
+											stroke-width="1.6"
+											stroke-linecap="round"
+											stroke-linejoin="round"
+											set:html={value.icon}
+										/>
+									</div>
+									<h3 class="judson-bold text-xl text-[rgb(15,18,25)] mt-4">{value.title}</h3>
+									<p class="lato-regular text-gray-600 mt-2">{value.text}</p>
+								</div>
+							))
+						}
+					</div>
+				</div>
+			</Container>
+		</section>
+
+		<section>
+			<Container>
+				<div class="py-16 md:py-24">
+					<div class="text-center max-w-2xl mx-auto">
+						<h2 class="judson-bold text-3xl md:text-4xl text-[rgb(15,18,25)]">Comment nous agissons</h2>
+						<p class="lato-regular text-lg text-gray-600 mt-4">
+							Une démarche simple, pensée pour répondre aux besoins réels des familles.
+						</p>
+					</div>
+					<div class="grid grid-cols-1 sm:grid-cols-3 gap-8 mt-12">
+						{
+							steps.map((step) => (
+								<div class="border-t-4 border-[#FF5656] pt-5">
+									<span class="judson-bold text-4xl text-gray-300">{step.number}</span>
+									<h3 class="judson-bold text-xl text-[rgb(15,18,25)] mt-2">{step.title}</h3>
+									<p class="lato-regular text-gray-600 mt-2">{step.text}</p>
+								</div>
+							))
+						}
+					</div>
+				</div>
+			</Container>
+		</section>
+
+		<JoinCta />
+
+		<Footer />
+	</body>
+</html>

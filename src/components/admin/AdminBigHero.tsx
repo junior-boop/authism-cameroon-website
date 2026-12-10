@@ -4,6 +4,7 @@ import MediaField from "./MediaField";
 
 const PAGES = [
   { value: "home", label: "Accueil" },
+  { value: "about", label: "Notre Mission" },
   { value: "blog", label: "Actualités (Blog)" },
   { value: "events", label: "Événements" },
   { value: "contact", label: "Contact" },
