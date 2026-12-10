@@ -5,7 +5,7 @@
     "global_fetch_strictly_public"
   ],
   "name": "authism-cameroon-website",
-  "main": "@astrojs/cloudflare/entrypoints/server",
+  "main": "./dist/_worker.js/index.js",
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS"
