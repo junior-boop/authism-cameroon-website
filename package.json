@@ -10,7 +10,8 @@
     "astro": "astro"
   },
   "devDependencies": {
-    "concurrently": "^9.1.0"
+    "concurrently": "^9.1.0",
+    "wrangler": "^4.172.1"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^12.6.12",
